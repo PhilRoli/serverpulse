@@ -19,6 +19,10 @@ DOCKER_LIST = [
      "Labels": {"com.docker.compose.project": "old"}},
     {"Names": ["/paused-1"], "State": "paused", "Status": "Up 1 day (Paused)", "Labels": {}},
     {"Names": ["/none-1"], "State": "running", "Status": "Up 1 day", "Health": {"Status": "none"}},
+    {"Names": ["/mantis-web-1"], "State": "running", "Status": "Up 1 day",
+     "Labels": {"com.docker.compose.project": "mantis", "serverpulse.group": "Games"}},
+    {"Names": ["/lone-1"], "State": "running", "Status": "Up 1 day",
+     "Labels": {"serverpulse.group": "Games"}},
 ]
 
 
@@ -65,6 +69,8 @@ class ParserTests(unittest.TestCase):
         self.assertEqual(by_name["web-1"]["health"], "unhealthy")
         self.assertIsNone(by_name["web-1"]["project"])
         self.assertEqual(by_name["boot-1"]["health"], "starting")
+        self.assertEqual(by_name["mantis-web-1"]["project"], "Games")  # label beats the compose project
+        self.assertEqual(by_name["lone-1"]["project"], "Games")  # label works without a compose project
         self.assertEqual(by_name["old-1"]["state"], "exited")
         self.assertIsNone(by_name["paused-1"]["health"])
         self.assertIsNone(by_name["none-1"]["health"])
