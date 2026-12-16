@@ -127,6 +127,15 @@ def parse_health(status):
     return None
 
 
+GROUP_LABEL = "serverpulse.group"
+
+
+def container_group(labels):
+    """Menu group of a container: the `serverpulse.group` label wins over the compose project."""
+    labels = labels or {}
+    return labels.get(GROUP_LABEL) or labels.get("com.docker.compose.project")
+
+
 def parse_containers(items):
     out = []
     for c in items:
@@ -134,7 +143,7 @@ def parse_containers(items):
         health = (c.get("Health") or {}).get("Status") or parse_health(status)
         out.append({
             "name": ((c.get("Names") or ["?"])[0]).lstrip("/"),
-            "project": (c.get("Labels") or {}).get("com.docker.compose.project"),
+            "project": container_group(c.get("Labels")),
             "state": c.get("State") or "unknown",
             "health": health if health in HEALTH_VALUES else None,
             "status": status,
